@@ -23,11 +23,11 @@
 - Arrange-Act-Assert: estructura clara
 - Excepciones esperadas: `Assert.Throws<T>`
 
-### Dominio de court-connect
+### Dominio de court-connect y decisiones pendientes de validar
 - **Inscripción**: jugador solicita plaza en un pista
 - **Validaciones**: no duplicar inscripciones, estado coherente
 - **Estados**: pendiente → jugando → completado
-- **Equipos**: distribución aleatoria equilibrada
+- **Hipótesis del piloto, pendiente de entrevistas**: probar equipos aleatorios equilibrados. No es una conclusión del grupo.
 - **Pista**: cancha donde se juega
 
 ### Control de código
