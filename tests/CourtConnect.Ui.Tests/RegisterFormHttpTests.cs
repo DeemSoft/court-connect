@@ -243,7 +243,8 @@ public sealed class RegisterFormHttpTests
         await using var factory = CreateFactory(api);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            HandleCookies = true
+            HandleCookies = true,
+            AllowAutoRedirect = false
         });
         await SignInAsOrganizerAsync(client);
 
@@ -264,12 +265,11 @@ public sealed class RegisterFormHttpTests
         ]);
 
         using var createResponse = await client.PostAsync("/organizer/games/new", gameContent);
-        var createdHtml = WebUtility.HtmlDecode(await createResponse.Content.ReadAsStringAsync());
 
-        Assert.True(createResponse.IsSuccessStatusCode, createdHtml);
+        Assert.Equal(HttpStatusCode.Redirect, createResponse.StatusCode);
+        Assert.Equal("/organizer", createResponse.Headers.Location?.AbsolutePath);
         Assert.NotNull(api.LastCreatedRequest);
         Assert.Equal(api.TestCourt.Id, api.LastCreatedRequest.CourtId);
-        Assert.Contains("El partido se ha creado correctamente", createdHtml);
     }
 
     [Fact]

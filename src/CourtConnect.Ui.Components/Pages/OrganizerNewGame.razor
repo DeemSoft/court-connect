@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Organizer")]
 @inject ICourtConnectApiClient ApiClient
+@inject NavigationManager Navigation
 
 <PageTitle>Nuevo partido</PageTitle>
 
@@ -17,11 +18,6 @@
     {
         <p class="message message-error" role="alert">@_errorMessage</p>
     }
-    @if (_successMessage is not null)
-    {
-        <p class="message message-success" role="status">@_successMessage</p>
-    }
-
     @if (_courts is null)
     {
         <p role="status">Cargando pistas…</p>
@@ -92,7 +88,6 @@
 
     private IReadOnlyList<CourtDto>? _courts;
     private string? _errorMessage;
-    private string? _successMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -111,7 +106,6 @@
     private async Task CreateGameAsync()
     {
         _errorMessage = null;
-        _successMessage = null;
         try
         {
             var form = Form
@@ -126,7 +120,7 @@
                     form.PricePerPlayer),
                 CancellationToken.None);
             Form = new CreateGameForm();
-            _successMessage = "El partido se ha creado correctamente.";
+            Navigation.NavigateTo("/organizer", forceLoad: true);
         }
         catch (CourtConnectApiException exception)
         {
