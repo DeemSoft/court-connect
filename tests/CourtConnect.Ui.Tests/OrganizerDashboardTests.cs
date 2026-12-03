@@ -1,6 +1,7 @@
 using Bunit;
 using DeemSoft.CourtConnect.Ui.Components.Api;
 using DeemSoft.CourtConnect.Ui.Components.Pages;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CourtConnect.Ui.Tests;
@@ -44,7 +45,7 @@ public sealed class OrganizerDashboardTests : BunitContext
 
         Assert.NotNull(api.LastCreatedRequest);
         Assert.Equal(court.Id, api.LastCreatedRequest.CourtId);
-        Assert.Contains("El partido se ha creado correctamente", page.Markup);
+        Assert.Equal("http://localhost/organizer", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     [Fact]
@@ -81,6 +82,24 @@ public sealed class OrganizerDashboardTests : BunitContext
 
         Assert.Equal(120, api.LastUpdatedRequest!.DurationMinutes);
         Assert.Contains("Los cambios se han guardado", page.Markup);
+    }
+
+    [Fact]
+    public async Task Dashboard_CancelsEditingWithoutSaving()
+    {
+        var court = new CourtDto(Guid.NewGuid(), "Pista Central", "Barcelona");
+        var game = CreateGame(court);
+        var api = new FakeCourtConnectApiClient([court], [game]);
+        Services.AddSingleton<ICourtConnectApiClient>(api);
+
+        var page = Render<OrganizerDashboard>();
+        await page.Find("button.button-secondary").ClickAsync();
+        Assert.Single(page.FindAll("form"));
+
+        await page.Find("form button[type='button']").ClickAsync();
+
+        Assert.Empty(page.FindAll("form"));
+        Assert.Null(api.LastUpdatedRequest);
     }
 
     [Fact]

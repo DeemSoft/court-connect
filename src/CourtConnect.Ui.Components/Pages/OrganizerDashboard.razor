@@ -95,7 +95,7 @@
                 <InputNumber id="edit-price" class="form-control" @bind-Value="EditForm.PricePerPlayer" />
                 <ValidationMessage For="@(() => EditForm.PricePerPlayer)" />
                 <button class="button" type="submit">Guardar cambios</button>
-                <a class="button button-secondary" href="/organizer">Cancelar</a>
+                <button class="button button-secondary" type="button" @onclick="CancelEdit">Cancelar</button>
             </EditForm>
         </section>
     }
@@ -137,6 +137,14 @@
     {
         _editingGameId = game.Id;
         EditForm = GameForm.FromGame(game);
+        _errorMessage = null;
+        _successMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        _editingGameId = null;
+        EditForm = null;
         _errorMessage = null;
         _successMessage = null;
     }
