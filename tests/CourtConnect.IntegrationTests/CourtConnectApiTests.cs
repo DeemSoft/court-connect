@@ -550,7 +550,7 @@ public sealed class CourtConnectApiTests(SqlServerApiFixture fixture)
             CourtConnectRoles.Player,
             createProfile: true,
             dateOfBirth: failure == RegistrationFailure.AgeTooLow
-                ? new DateOnly(2009, 1, 1)
+                ? DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-17)
                 : new DateOnly(1990, 1, 1));
         using var client = identity.Client;
         var player = identity.Player!;
