@@ -8,7 +8,7 @@ El dominio, la persistencia con EF Core, la API y la web están implementados. L
 
 ## Desarrollo
 
-Se necesita el SDK de .NET 10. Para compilar y ejecutar las pruebas:
+Se necesita el SDK de .NET 11. Para compilar y ejecutar las pruebas:
 
 ```powershell
 dotnet build CourtConnect.slnx
@@ -21,7 +21,7 @@ Las pruebas de integración arrancan su propio SQL Server temporal con Testconta
 dotnet test CourtConnect.slnx --settings coverlet.runsettings --collect:"XPlat Code Coverage"
 ```
 
-`global.json` selecciona el SDK 10.0.403 y permite avanzar a otra versión de la misma línea 10.0 cuando sea necesario.
+`global.json` selecciona el SDK 11.0.101 y permite avanzar a otra versión de la misma línea 11.0 cuando sea necesario.
 
 ## Ejecutar la aplicación con Docker Compose
 

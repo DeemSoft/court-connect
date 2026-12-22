@@ -56,7 +56,7 @@ Reescribe estas definiciones con tus palabras y añade un ejemplo concreto de tu
 | **LINQ, sintaxis de métodos** (*method syntax*) | `players.Where(p => p.Age >= 8).Select(p => p.Name)`. Es la que usamos. Existe otra tipo SQL (`from p in players where …`) que no usamos |
 | **`TimeProvider`** | Clase de .NET que da la fecha y la hora actuales. Inyectarla permite fijar «hoy» en los tests |
 | **SDK / runtime** | El SDK sirve para compilar; el runtime, para ejecutar |
-| **`TargetFramework`** | Versión de .NET para la que se compila un proyecto: `net10.0` |
+| **`TargetFramework`** | Versión de .NET para la que se compila un proyecto: `net11.0` |
 | **`global.json`** | Fija qué versión del SDK usa el repo, en local y en la CI |
 | **LTS / STS** (*long-term / standard-term support*) | Tipos de versión de .NET. Sale una cada noviembre: las pares son LTS (3 años de soporte) y las impares STS (ahora 2 años). El reto empieza en .NET 10 (LTS) y migra a .NET 11 (STS) en la Parte III |
 | **Cambio incompatible** (*breaking change*) | Cambio de una versión nueva que obliga a tocar tu código o tu configuración. Se revisan antes de migrar |
