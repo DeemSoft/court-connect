@@ -6,7 +6,7 @@
 |---|---|
 | Funcionalidad | 2: Equipos aleatorios equilibrados |
 | Herramienta de IA y modelo | Claude Code (Claude 3.5 Sonnet) |
-| Versión de Spec Kit | 1.0.3 |
+| Versión de Spec Kit | CLI 1.4.7 instalada y comprobada el 2026-12-03; no acredita uso durante el piloto |
 | Fechas | Ejercicio 5 · Parte II (30 nov - 1 dic 2026) |
 
 ## Justificación
@@ -21,6 +21,8 @@
 - Suficientemente interesante: requiere algoritmo de distribución equilibrada.
 - Independiente de mejoras previas (no depende de caducidad ni registro de jugadores avanzado).
 - Buen caso de prueba para validar el flujo SDD completo.
+
+Esta es una elección provisional por alcance y valor como piloto. Las entrevistas siguen pendientes; no representa una conclusión ni una preferencia del grupo.
 
 ## Por fase
 

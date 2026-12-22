@@ -31,5 +31,5 @@ Pendiente de las entrevistas.
 
 ## Conclusiones
 
-Pendiente de las entrevistas. Las reglas R1 a R6 del reto no cambian.
+Pendiente de las entrevistas. No hay conclusiones del grupo. La elección de equipos aleatorios equilibrados es una hipótesis provisional del piloto, no una preferencia atribuida a las personas entrevistadas. Las reglas R1 a R6 del reto no cambian.
 
