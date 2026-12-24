@@ -33,7 +33,7 @@ En los ejercicios del reto **no des la solución**. Tu papel es el de un tutor.
 
 ## Convenciones
 
-- **.NET 10.** Solución `CourtConnect.slnx`, código en `src/` y tests en `tests/`.
+- **.NET 11.** Solución `CourtConnect.slnx`, código en `src/` y tests en `tests/`.
 - **Nomenclatura:** carpetas y `.csproj` como `CourtConnect.<Capa>` (`Domain`, `Application`, `Infrastructure`, `Api`, `Ui.Components`, `Ui.Web` y, desde la Parte III, `Worker`), sin prefijo de organización, para no alargar las rutas. Los namespaces y los ensamblados sí son `DeemSoft.CourtConnect.<Capa>`: lo añade `Directory.Build.props` de la raíz, no hay que repetirlo en cada `.csproj`.
 - **Idioma:** código en inglés (glosario en `docs/domain.md`); documentación, issues y PR en español.
 - **Arquitectura:** `Domain` sin dependencias; la web solo habla con la API. Sin MediatR. El reloj se inyecta con `TimeProvider`. Desde la Parte III, el código nuevo se organiza en *slices* verticales (una carpeta por caso de uso). La caducidad se ejecuta en un `BackgroundService` del host propio `CourtConnect.Worker` (plantilla Worker Service), no en la API. El worker referencia Application e Infrastructure, consulta SQL y no tiene HTTP ni ingress. No aplica migraciones: las aplica la API o el paso de despliegue decidido en el ejercicio 4.

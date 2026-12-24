@@ -59,11 +59,12 @@ public sealed class OrganizerDashboardTests : BunitContext
 
         var page = Render<OrganizerDashboard>();
 
-        Assert.NotEmpty(page.FindAll("th button"));
+        Assert.NotEmpty(page.FindAll("th a"));
         Assert.Contains($"href=\"/organizer/games/{games[0].Id}\"", page.Markup);
         Assert.Contains("Editar", page.Markup);
         Assert.Contains("Pista Zulu", page.Find("tbody tr").TextContent);
-        await page.Find("th button").ClickAsync();
+        var sortLink = page.Find("th a").GetAttribute("href")!;
+        Services.GetRequiredService<NavigationManager>().NavigateTo(sortLink);
         Assert.Contains("Pista Alfa", page.Find("tbody tr").TextContent);
     }
 

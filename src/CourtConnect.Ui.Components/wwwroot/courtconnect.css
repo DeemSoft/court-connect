@@ -448,7 +448,7 @@ a {
     white-space: nowrap;
 }
 
-.game-table th button {
+.game-table th a {
     padding: 0;
     border: 0;
     color: inherit;
