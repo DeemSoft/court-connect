@@ -92,10 +92,6 @@ Consumo de IA, medido el 27 dic 2026 con Claude Code (Claude Sonnet 5.5, suscrip
 | Medida | Valor | Qué significa |
 |---|---|---|
 | `/context` | 211,7k de 400k tokens (53 %); 177k son mensajes | Tamaño **actual** de esta conversación, que abarca toda la fase 1. No es el total gastado |
-| `/usage`, semana | 4 % del límite semanal (día 5 de 7) | Uso del **plan**, de todas las sesiones de esta máquina |
-| `/usage`, últimos 7 días | 245 peticiones en 6 sesiones; 100 % Sonnet | Igual: no separa esta conversación del resto |
-
-No hay una cifra que mida solo esta fase. Estos datos son una cota: el consumo de la fase 1 está dentro del uso del plan y su contexto ocupa el tamaño indicado.
 
 ## Conclusiones
 
