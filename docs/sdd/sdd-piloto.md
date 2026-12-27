@@ -81,7 +81,21 @@ Esta es una elección provisional por alcance y valor como piloto. Las entrevist
 
 Los nombres de los comandos en esta versión llevan guion (`/speckit-specify`), no punto como en la tabla de arriba.
 
-Tiempo y consumo de IA: **por rellenar** con los datos reales (el tiempo lo mide la persona; el consumo, el panel de uso de la herramienta).
+| Total de la fase 1 | Tiempo (min) | Consumo de IA |
+|---|---|---|
+| Estimado por Driss | 180 (3 h) | Ver abajo |
+
+El tiempo es una estimación del total de la fase, no está desglosado por fila.
+
+Consumo de IA, medido el 27 dic 2026 con Claude Code (Claude Sonnet 5.5, suscripción):
+
+| Medida | Valor | Qué significa |
+|---|---|---|
+| `/context` | 211,7k de 400k tokens (53 %); 177k son mensajes | Tamaño **actual** de esta conversación, que abarca toda la fase 1. No es el total gastado |
+| `/usage`, semana | 4 % del límite semanal (día 5 de 7) | Uso del **plan**, de todas las sesiones de esta máquina |
+| `/usage`, últimos 7 días | 245 peticiones en 6 sesiones; 100 % Sonnet | Igual: no separa esta conversación del resto |
+
+No hay una cifra que mida solo esta fase. Estos datos son una cota: el consumo de la fase 1 está dentro del uso del plan y su contexto ocupa el tamaño indicado.
 
 ## Conclusiones
 
