@@ -76,7 +76,7 @@ jobs:
           /o:"$SONAR_ORGANIZATION"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
-          /d:sonar.exclusions="**/Migrations/**"
+          /d:sonar.exclusions="**/Migrations/**,.specify/**"
 
       - name: Compilar la solución
         run: dotnet build CourtConnect.slnx --no-restore
