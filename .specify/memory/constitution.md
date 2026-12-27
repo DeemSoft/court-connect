@@ -1,50 +1,79 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitución de CourtConnect
 
-## Core Principles
+Reglas que la IA (y las personas) deben cumplir **siempre** al especificar, planificar e implementar en este repositorio. No sustituye a [`AGENTS.md`](../../AGENTS.md), que sigue siendo la **única fuente** de instrucciones para asistentes de IA: esta constitución la concreta para el desarrollo con Spec Kit y no puede contradecirla. Si hay conflicto, manda `AGENTS.md`.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## Principios fundamentales
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. Código nuevo en slices verticales
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+El código nuevo se organiza en **slices verticales**: una carpeta por caso de uso (por ejemplo, `Features/Tournaments/RegisterTeam/`) que contiene su petición, su *handler*, su validación y sus tests.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- Los *handlers* son **clases normales** que se registran e inyectan por inyección de dependencias. **No se usa MediatR** ni ningún otro mediador.
+- Un slice no depende de otro slice. Lo que comparten varios casos de uso vive en el dominio o en un componente común explícito.
+- Las dependencias entre capas no cambian: `Domain` no depende de nada y la web solo habla con la API.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Las reglas de negocio viven en el dominio y se prueban
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- Toda regla de negocio se implementa en el **dominio**, en la entidad que tiene la información para comprobarla. Ni en la API, ni en la interfaz, ni en el *handler*.
+- Toda regla de negocio tiene **al menos un test**. Los casos que solo cambian en los datos se escriben con `[Theory]` e `[InlineData]`.
+- El reloj se inyecta con `TimeProvider`. Ninguna regla ni proceso lee la hora del sistema directamente, para poder probar plazos y caducidades con un reloj controlado.
+- Las entidades son clases con constructores que validan y propiedades con `private set`. Los records se reservan para DTOs y objetos de valor.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Tests y calidad bloqueantes
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Se escribe el test junto al código, no al final.
+- Cobertura **≥ 80 %** del código nuevo, y se cumplen los umbrales de [`calidad.md`](https://github.com/DeemSoft/formacion-dotnet-junior/blob/main/docs/court-connect/calidad.md): fiabilidad, seguridad y mantenibilidad A, duplicación ≤ 3 % y *security hotspots* revisados al 100 %.
+- Son **dos checks obligatorios**: el job de la CI (compila y pasa los tests) y `SonarCloud Code Analysis`. El primero en verde no implica que el quality gate se supere.
+- Solo se excluye del análisis el código generado (`**/Migrations/**`). Excluir código para aprobar el gate no vale.
+- Si el código generado por la IA no supera el gate, es un hallazgo de la revisión y se corrige antes de fusionar.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. Seguridad: el jugador autenticado es el actor
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+Las reglas **R7 y R8** se aplican también a los torneos:
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- **R7:** solo el organizador de un torneo puede modificarlo, abrirlo o cerrarlo.
+- **R8:** solo el **capitán** inscribe a su equipo, paga por él y cancela su inscripción pendiente. El capitán se toma de la **sesión autenticada**, nunca del cuerpo de la petición ni de un campo del formulario.
+- Toda operación sobre torneos, equipos e inscripciones comprueba el rol y la pertenencia en el servidor, aunque la interfaz oculte el botón.
+- Nunca se confía en identificadores recibidos del cliente sin comprobar que pertenecen al usuario autenticado.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### V. Datos mínimos y siempre ficticios
+
+- Se guardan solo los datos imprescindibles. No se guardan datos de tarjeta, ni reales ni ficticios con formato de tarjeta: la pasarela es **simulada**.
+- Todos los datos de ejemplo, de prueba y de demostración son **ficticios**. Ningún dato, nombre ni documento de clientes reales de DeemSoft.
+- Los secretos nunca van en el repositorio: `dotnet user-secrets` o variables de entorno en local, y secretos de GitHub en la CI.
+
+### VI. Web en Static SSR con el estado mínimo
+
+- Las páginas públicas y el **asistente de inscripción** se renderizan en **Static SSR**.
+- El estado entre los pasos del asistente va en la **sesión** (`[SupplyParameterFromSession]`). En la sesión se guarda **solo lo imprescindible** para continuar y se borra al terminar o al abandonar.
+- Los avisos que se muestran después de redirigir (patrón *Post/Redirect/Get*) van en **TempData** (`[SupplyParameterFromTempData]`).
+- Los formularios se protegen con antiforgery y repetir un envío (recargar, doble clic, botón atrás) no puede duplicar efectos.
+
+### VII. Procesos en segundo plano en su propio host
+
+- La caducidad y cualquier otro proceso periódico se ejecutan en un `BackgroundService` del host **`CourtConnect.Worker`**, no en la API.
+- El worker referencia `Application` e `Infrastructure`, consulta SQL y no tiene HTTP ni *ingress*. No aplica migraciones.
+- La corrección de las reglas **no depende** de que el proceso haya corrido: el proceso persiste el estado, pero las reglas se evalúan siempre contra el reloj (ver principio II).
+
+## Convenciones técnicas obligatorias
+
+- **.NET 11**, solución `CourtConnect.slnx`, código en `src/` y tests en `tests/`, con xUnit.
+- Código en inglés y documentación en español. Namespaces `DeemSoft.CourtConnect.<Capa>`.
+- Estilo de C#: LINQ con sintaxis de métodos, sin índices ni rangos (`^1`, `..`), constructores principales solo en servicios con dependencias inyectadas y EF Core configurado con la API fluida.
+- La validación del formato de la entrada va con atributos en los DTOs; las reglas de negocio, en el dominio.
+- Fechas y horas con `DateTimeOffset`. La hora de un torneo se interpreta en la zona de su cancha (`Europe/Madrid`).
+- Las operaciones que consumen una plaza (inscribir, confirmar) son **atómicas en la base de datos** y se prueba el conflicto de dos peticiones simultáneas.
+
+## Flujo de trabajo
+
+- Las funcionalidades SDD se desarrollan en ramas `feature/sdd-*`, con su especificación en `specs/`.
+- Orden obligatorio: constitución, especificación, aclaraciones, **revisión y aprobación de la especificación por el mentor**, plan técnico, tareas, análisis de coherencia, implementación y revisión.
+- No se avanza de fase si la anterior tiene aclaraciones pendientes o no está aprobada.
+- Todo entra por Pull Request hacia `develop` con *squash merge*, con las secciones «Qué / Por qué / Cómo se ha comprobado / Uso de IA» y `Closes #N`.
+- La persona que desarrolla debe poder explicar cada línea generada. Si no se entiende una línea, no se fusiona.
+
+## Gobierno
+
+Esta constitución se subordina a `AGENTS.md`. Cualquier cambio se hace por Pull Request, se justifica en la descripción y lo aprueba el mentor. Los planes, tareas e implementaciones deben comprobar su cumplimiento y justificar por escrito cualquier excepción.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27

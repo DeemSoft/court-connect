@@ -58,6 +58,31 @@ Esta es una elección provisional por alcance y valor como piloto. Las entrevist
 |---|---|---|---|---|
 | (vacío en Ej5) | | | | |
 
+## Funcionalidad 1 (Parte III): torneos con pago simulado y caducidad
+
+### Fase 1: migración, constitución y especificación (ejercicio 1)
+
+| Campo | Valor |
+|---|---|
+| Herramienta de IA y modelo | Claude Code (Claude Sonnet 5.5) |
+| Versión de Spec Kit | CLI 1.4.7, integración `claude`, comandos en `.claude/skills` |
+| Rama | `feature/sdd-torneos` |
+| Fechas | 22-27 dic 2026 |
+
+| Fase | Comando o paso | Tiempo (min) | Consumo de IA | Iteraciones | Notas |
+|---|---|---|---|---|---|
+| Rama de integración | `v0.1.0`, `develop`, ruleset, CI | | | | Hecho con Claude Code a petición; un test roto por la fecha obligó a rehacerlo en un solo commit |
+| Migración a .NET 11 | PR #21 | | | | 1 test roto por QuickGrid (enlaces en vez de botones) |
+| Inicialización | `specify init --here --integration claude` | | | 1 | Hubo que usar `--ignore-agent-tools`: no hay `claude` en el PATH (extensión de VS Code) |
+| Constitución | `/speckit-constitution` | | | 1 | Redactada por la IA a partir de `AGENTS.md`, `calidad.md` y el enunciado; pendiente de revisión |
+| Especificación | `/speckit-specify` | | | 1 | 5 historias, 35 requisitos funcionales, 7 criterios de éxito |
+| Aclaraciones | `/speckit-clarify` | | | 1 | Las 6 preguntas del enunciado resueltas por la IA; pendientes de aprobación |
+| Revisión de la spec por Yamel | — | | — | | **Pendiente** |
+
+Los nombres de los comandos en esta versión llevan guion (`/speckit-specify`), no punto como en la tabla de arriba.
+
+Tiempo y consumo de IA: **por rellenar** con los datos reales (el tiempo lo mide la persona; el consumo, el panel de uso de la herramienta).
+
 ## Conclusiones
 
 A completar en Parte III tras ejecutar el flujo SDD completo.
