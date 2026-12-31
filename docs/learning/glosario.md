@@ -140,6 +140,22 @@ Reescribe estas definiciones con tus palabras y añade un ejemplo concreto de tu
 | **Versionado semántico** (*Semantic Versioning*, SemVer) | Versión `MAJOR.MINOR.PATCH`: cambio incompatible, capacidad compatible o corrección. Permite fijar qué referencia está instalada |
 | **Deriva** (*drift*) | Diferencia entre una copia instalada y la versión fuente que declara. Se comprueba comparando SHA-256 de copia, fuente y registro; una versión antigua intacta no tiene deriva |
 
+## Desarrollo guiado por especificaciones (SDD)
+
+| Término | Qué es |
+| --- | --- |
+| **SDD** (*Spec-Driven Development*) | Forma de trabajar en la que primero se **escribe y aprueba la especificación** y solo después se planifica e implementa, con la IA generando el código y la persona revisándolo. Se usa con GitHub Spec Kit |
+| **Constitución** (*constitution*) | Reglas del proyecto que la IA tiene que cumplir **siempre**, sea cual sea la funcionalidad (slices, tests, seguridad, datos). Vive en `.specify/memory/constitution.md` y se subordina a `AGENTS.md` |
+| **Especificación** (*specification*) | Descripción de **qué** debe hacer una funcionalidad y **por qué**, sin decir cómo: historias, requisitos, casos límite y criterios de éxito. Es de una sola funcionalidad. Vive en `specs/` |
+| **Aclaración** (*clarification*) | Pregunta con respuesta que resuelve una ambigüedad de la especificación. No debe quedar ninguna pendiente para pasar al plan |
+| **Plan técnico** (*implementation plan*) | Decisiones de **cómo** se construye lo especificado: capas, tablas, endpoints, procesos. Se escribe después de aprobar la especificación |
+| **Slice vertical** (*vertical slice*) | Organización por caso de uso: una carpeta con su petición, su *handler*, su validación y sus tests, en lugar de agrupar por tipo de clase. En CourtConnect, sin MediatR |
+| **`BackgroundService`** | Clase de .NET para un proceso que se ejecuta de forma continua o periódica sin que nadie lo pida. En CourtConnect vive en el host `CourtConnect.Worker`, no en la API |
+| **Idempotencia** (*idempotency*) | Repetir una operación no repite su efecto. La **clave de idempotencia** identifica la intención (el pago), no cada llamada: confirmar dos veces la misma referencia deja un solo efecto |
+| **Sistema externo** (*external system*) | Servicio que no controlas (una pasarela de pago): puede tardar, repetir un aviso, llegar tarde o no contestar. No recibir respuesta no significa que no se hiciera: es un estado, no un fallo |
+| **Pago aceptado sin aplicar** | Cobro que la pasarela aceptó pero que no se aplica al negocio (por ejemplo, porque la inscripción ya había caducado). Se registra para poder devolverlo y no perder el rastro |
+| **Fecha límite** (*deadline*) | Instante hasta el que una inscripción pendiente retiene su plaza. Se guarda en la inscripción al crearla, así que cambiar la configuración después no la altera |
+
 ## Blazor Server
 
 | Término | Qué es |

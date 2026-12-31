@@ -75,7 +75,7 @@ Esta es una elección provisional por alcance y valor como piloto. Las entrevist
 | Migración a .NET 11 | PR #21 | | | | 1 test roto por QuickGrid (enlaces en vez de botones) |
 | Inicialización | `specify init --here --integration claude` | | | 1 | Hubo que usar `--ignore-agent-tools`: no hay `claude` en el PATH (extensión de VS Code) |
 | Constitución | `/speckit-constitution` | | | 1 | Redactada por la IA a partir de `AGENTS.md`, `calidad.md` y el enunciado; pendiente de revisión |
-| Especificación | `/speckit-specify` | | | 1 | 5 historias, 35 requisitos funcionales, 7 criterios de éxito |
+| Especificación | `/speckit-specify` | | | 1 | 5 historias, 44 requisitos funcionales, 9 criterios de éxito (ampliada tras la revisión del 31 dic) |
 | Aclaraciones | `/speckit-clarify` | | | 1 | Las 6 preguntas del enunciado resueltas por la IA; pendientes de aprobación |
 | Revisión de la spec por Yamel | — | | — | | **Pendiente** |
 

@@ -24,7 +24,7 @@ El código nuevo se organiza en **slices verticales**: una carpeta por caso de u
 - Se escribe el test junto al código, no al final.
 - Cobertura **≥ 80 %** del código nuevo, y se cumplen los umbrales de [`calidad.md`](https://github.com/DeemSoft/formacion-dotnet-junior/blob/main/docs/court-connect/calidad.md): fiabilidad, seguridad y mantenibilidad A, duplicación ≤ 3 % y *security hotspots* revisados al 100 %.
 - Son **dos checks obligatorios**: el job de la CI (compila y pasa los tests) y `SonarCloud Code Analysis`. El primero en verde no implica que el quality gate se supere.
-- Solo se excluye del análisis el código generado (`**/Migrations/**`). Excluir código para aprobar el gate no vale.
+- Solo se excluye del análisis el **código generado por herramientas**, y siempre justificado en el PR: las migraciones de EF Core (`**/Migrations/**`) y los scripts que instala y actualiza `specify init` (`.specify/scripts/**`). Excluir código propio para aprobar el gate no vale.
 - Si el código generado por la IA no supera el gate, es un hallazgo de la revisión y se corrige antes de fusionar.
 
 ### IV. Seguridad: el jugador autenticado es el actor
@@ -55,6 +55,20 @@ Las reglas **R7 y R8** se aplican también a los torneos:
 - El worker referencia `Application` e `Infrastructure`, consulta SQL y no tiene HTTP ni *ingress*. No aplica migraciones.
 - La corrección de las reglas **no depende** de que el proceso haya corrido: el proceso persiste el estado, pero las reglas se evalúan siempre contra el reloj (ver principio II).
 
+### VIII. Los sistemas externos no son de fiar
+
+La pasarela de pago (aunque sea simulada) y cualquier otro sistema externo se tratan como un sistema que **puede fallar, tardar, repetir o no contestar**. El código y las especificaciones deben ser correctos en todos esos casos:
+
+- **Contrato y adaptador:** se accede a ellos a través de un contrato en `Application` y un adaptador en `Infrastructure`. El dominio no conoce sus errores, sus estados ni sus formatos.
+- **Sin respuesta no es fracaso:** no recibir respuesta no demuestra que la operación no se hiciera. La incertidumbre es un **estado explícito** («sin resultado conocido»), nunca se traduce a rechazo ni a éxito.
+- **Idempotencia:** la clave identifica la **intención** (el pago), no cada llamada de red. Se persiste **antes** de enviar y su unicidad se garantiza de forma atómica.
+- **Resultados duplicados, tardíos o ausentes:** repetidos no tienen efectos adicionales; tardíos se registran sin alterar el estado de negocio; ausentes se resuelven por plazo.
+- **Reintentos con criterio:** con timeout por intento y total, y reintentos limitados. Nunca se reintenta a ciegas una operación con efecto si no hay clave de idempotencia.
+- **Nada de dinero perdido:** todo cobro aceptado deja un registro, aunque no se aplique al negocio.
+- **Tests con un doble:** ninguna prueba llama a un sistema real; la pasarela simulada tiene un doble controlable.
+
+Esta regla también está en `AGENTS.md` (sección Arquitectura), que es la fuente única.
+
 ## Convenciones técnicas obligatorias
 
 - **.NET 11**, solución `CourtConnect.slnx`, código en `src/` y tests en `tests/`, con xUnit.
@@ -76,4 +90,4 @@ Las reglas **R7 y R8** se aplican también a los torneos:
 
 Esta constitución se subordina a `AGENTS.md`. Cualquier cambio se hace por Pull Request, se justifica en la descripción y lo aprueba el mentor. Los planes, tareas e implementaciones deben comprobar su cumplimiento y justificar por escrito cualquier excepción.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-31
