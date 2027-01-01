@@ -14,17 +14,18 @@
 
 - Q: ¿Cuánto tiempo retiene la plaza una inscripción pendiente y de dónde sale ese valor? → A: **30 minutos** por defecto. El valor sale de la **configuración de la aplicación** (no está fijado en el código). El plazo se calcula **al crear** la inscripción y se guarda en ella como su fecha límite: cambiar la configuración después no altera las inscripciones que ya existen.
 - Q: ¿Quién o qué hace caducar las inscripciones vencidas? → A: Un **proceso periódico en segundo plano** (host propio, sin interfaz) que revisa **cada minuto** y marca como caducadas las pendientes vencidas. Además, **la regla no depende de que ese proceso haya corrido**: una inscripción pendiente cuya fecha límite ya pasó **nunca** cuenta para el aforo ni se puede confirmar, aunque el proceso aún no la haya marcado.
-- Q: ¿Qué pasa si el pago se confirma justo cuando la inscripción caduca? → A: El pago solo es válido si el instante en que el sistema lo procesa es **estrictamente anterior** a la fecha límite. Si coincide con ella o es posterior, la inscripción **caduca** y el pago **no se aplica** (no queda ningún cobro asociado). La caducidad es definitiva: para participar, el capitán tiene que inscribir de nuevo el equipo, con una inscripción y un pago nuevos. La comprobación del plazo y el cambio de estado se hacen de forma indivisible.
-- Q: ¿Qué significa exactamente que confirmar dos veces el mismo pago «no tenga efectos»? → A: Cada intento de pago tiene una **referencia única**. Repetir la confirmación con la **misma referencia** sobre una inscripción ya confirmada devuelve el **mismo resultado exitoso** que la primera, sin cambiar la fecha de confirmación, sin ocupar otra plaza, sin registrar otro cobro y sin duplicar avisos. Confirmar con una referencia **distinta** una inscripción ya confirmada se rechaza porque ya está pagada.
+- Q: ¿Qué pasa si el pago se confirma justo cuando la inscripción caduca? → A: El pago solo es válido si el instante en que el sistema lo procesa es **estrictamente anterior** a la fecha límite. Si coincide con ella o es posterior, la inscripción **caduca** y el pago **no se aplica**. Si la pasarela llegó a aceptarlo, el cobro **no se pierde**: queda registrado como «aceptado sin aplicar» (ver la respuesta sobre el dinero más abajo). La caducidad es definitiva: para participar, el capitán tiene que inscribir de nuevo el equipo, con una inscripción y un pago nuevos. La comprobación del plazo y el cambio de estado se hacen de forma indivisible.
+- Q: ¿Qué significa exactamente que confirmar dos veces el mismo pago «no tenga efectos»? → A: Cada intento de pago tiene una **referencia única**. Repetir la confirmación con la **misma referencia** sobre una inscripción ya confirmada devuelve el **mismo resultado exitoso** que la primera, sin cambiar la fecha de confirmación, sin ocupar otra plaza, sin registrar otro cobro y sin duplicar avisos. Confirmar con una referencia **distinta** una inscripción ya confirmada **no la cambia**: se rechaza porque ya está pagada y, si la pasarela llegó a aceptar ese segundo cobro, queda registrado como «aceptado sin aplicar» para poder devolverlo.
 - Q: ¿Qué equipos cuentan para el número máximo? → A: Cuentan las inscripciones **confirmadas** y las **pendientes que no han vencido**. No cuentan las caducadas ni las canceladas.
 - Q: ¿Qué se guarda entre los pasos del asistente, cuándo se borra, cuándo se retiene la plaza y qué pasa si el capitán abandona? → A: Entre el paso de datos del equipo y el de jugadores solo se guarda **temporalmente** lo imprescindible (nombre del equipo y torneo elegido), asociado a la sesión del capitán. **No se retiene ninguna plaza** hasta que el capitán confirma el paso de jugadores: en ese momento se crea la inscripción **pendiente**, se retiene la plaza y empieza a contar el plazo. Desde entonces el estado vive en la inscripción y la sesión solo recuerda cuál es. El estado temporal se borra al crear la inscripción, al cancelar el asistente y al expirar la sesión por inactividad. Si el capitán **abandona antes** de confirmar los jugadores, no queda nada retenido. Si abandona **durante el pago**, la inscripción sigue pendiente y caduca sola; mientras no venza, puede volver a ella desde «Mis inscripciones» y pagar.
 
 ### Session 2026-12-31 (revisión del mentor)
 
 - Q: Con una pasarela real, ¿cómo se entera el sistema del resultado si el capitán cierra el navegador? ¿Y si el aviso llega dos veces, tarde o nunca? ¿Y si se repite una referencia que fue rechazada? → A: La pasarela se trata como un **sistema externo**, aunque sea simulada. El sistema **registra el intento de pago** (referencia única, estado «en curso») **antes** de enviarlo, y el resultado se procesa **con independencia del navegador** del capitán. Un aviso repetido con la misma referencia no tiene efectos adicionales. Un aviso **tardío** se trata como un pago a destiempo (ver la pregunta siguiente). Si el aviso **nunca llega**, el intento queda «sin resultado conocido», la inscripción sigue pendiente y caduca en su fecha límite: la falta de respuesta no se interpreta como rechazo ni como éxito. Una referencia **rechazada es definitiva**: repetirla devuelve el mismo rechazo sin volver a llamar a la pasarela; para reintentar hace falta un intento nuevo con otra referencia.
-- Q: Si la pasarela ya ha aceptado y la inscripción ha caducado, ¿qué pasa con el dinero del capitán y qué debe quedar registrado? → A: El pago queda registrado como **«aceptado sin aplicar»**, con su referencia, importe, instante y el motivo (inscripción caducada). La inscripción **no cambia** y se avisa al capitán de que caducó y de que el cargo tendrá que devolverse. Devolver el dinero queda **fuera de alcance**, pero el registro permite hacerlo después sin perder el rastro.
+- Q: Si la pasarela ya ha aceptado y la inscripción ha caducado, ¿qué pasa con el dinero del capitán y qué debe quedar registrado? → A: El pago queda registrado como **«aceptado sin aplicar»**, con su referencia, importe, instante y el motivo. El motivo puede ser que la inscripción **caducó**, que fue **cancelada** o que **ya estaba confirmada** con otro pago. La inscripción **no cambia** y se avisa al capitán de que caducó y de que el cargo tendrá que devolverse. Devolver el dinero queda **fuera de alcance**, pero el registro permite hacerlo después sin perder el rastro.
 - Q: La cuota puede ser 0: ¿qué ocurre en el paso de pago? ¿Y si el organizador reduce el máximo de equipos cuando ya hay inscritos? → A: Con cuota 0 **no hay paso de pago ni pasarela**: la inscripción se **confirma al instante** al confirmar los jugadores, sin estado pendiente ni plazo. El organizador **no puede reducir el máximo por debajo** del número de inscripciones que cuentan (confirmadas más pendientes vigentes). Mientras haya inscripciones que cuentan, solo puede cambiar la cuota (para las nuevas), ajustar el máximo (nunca por debajo de las que cuentan) y abrir o cerrar el torneo. No puede cambiar la fecha, la cancha, la edad mínima ni el rango de jugadores.
 - Q: Los jugadores que añade el capitán, ¿tienen que aceptar? ¿Cómo encaja con R8 y con que ya no puedan estar en otro equipo? → A: **No tienen que aceptar** en esta funcionalidad. R8 en torneos dice que solo el capitán inscribe y paga por su equipo: los demás figuran en la lista, no se inscriben ellos. Para limitar el abuso (un capitán que «bloquea» jugadores añadiéndolos) se aplican tres medidas: solo se puede añadir a jugadores con cuenta que no estén ya en otro equipo vigente del mismo torneo; cada jugador ve en «Mis equipos» los equipos en los que figura; y la retención sin pago dura solo 30 minutos. Un sistema de invitación y aceptación queda **fuera de alcance** y se anota como limitación conocida.
+- Q: ¿Y si el capitán cancela con un pago en curso y después llega el «aceptado»? → A: El capitán **puede cancelar** aunque haya un pago en curso, porque bloquear la cancelación dejaría la plaza retenida hasta la fecha límite. Si después la pasarela comunica que aceptó, la inscripción **no vuelve a pendiente ni se confirma** (la plaza puede haberla ocupado otro equipo): el pago queda registrado como «aceptado sin aplicar» con el motivo «inscripción cancelada» y se avisa al capitán de que el cargo tendrá que devolverse.
 - Q: ¿Están todos los motivos de caducidad? ¿Y si el torneo está cerrado pero no ha empezado? → A: Una inscripción pendiente caduca por **tres motivos**: llega su fecha límite sin pago, el pago se procesa en la fecha límite o después, o el torneo **empieza**. **Cerrar** un torneo solo impide inscripciones nuevas: las pendientes vigentes conservan su plaza y pueden pagar hasta su fecha límite o hasta que el torneo empiece.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -58,7 +59,7 @@ Un jugador autenticado elige un torneo abierto y, como capitán, inscribe a su e
 
 **Acceptance Scenarios**:
 
-1. **Given** un torneo abierto con plazas, **When** el capitán completa los datos del equipo y confirma una lista válida de jugadores, **Then** se crea una inscripción pendiente con su fecha límite y la plaza queda retenida.
+1. **Given** un torneo abierto con plazas y cuota mayor que 0, **When** el capitán completa los datos del equipo y confirma una lista válida de jugadores, **Then** se crea una inscripción pendiente con su fecha límite y la plaza queda retenida.
 2. **Given** un capitán en el paso de jugadores, **When** la lista tiene menos jugadores que el mínimo o más que el máximo, **Then** no se crea la inscripción y se explica el motivo.
 3. **Given** un capitán, **When** incluye un jugador menor de 16 años o por debajo de la edad mínima del torneo en la fecha del torneo, **Then** se rechaza.
 4. **Given** un jugador que ya forma parte de un equipo con inscripción pendiente o confirmada en el mismo torneo, **When** otro capitán lo incluye en su equipo, **Then** se rechaza.
@@ -84,7 +85,7 @@ El capitán paga la inscripción pendiente. La pasarela simulada acepta o rechaz
 1. **Given** una inscripción pendiente dentro de plazo, **When** el capitán paga y la pasarela acepta, **Then** la inscripción pasa a confirmada con su fecha de confirmación y el importe de la cuota vigente al inscribir.
 2. **Given** una inscripción pendiente dentro de plazo, **When** la pasarela rechaza el pago, **Then** la inscripción sigue pendiente con la misma fecha límite y el capitán puede reintentar con un intento nuevo.
 3. **Given** una inscripción ya confirmada, **When** se repite la confirmación con la misma referencia de pago, **Then** el resultado es el mismo éxito y no cambia nada (ni fecha de confirmación, ni plazas, ni cobros).
-4. **Given** una inscripción ya confirmada, **When** se confirma con otra referencia de pago distinta, **Then** se rechaza porque ya está pagada.
+4. **Given** una inscripción ya confirmada, **When** se confirma con otra referencia de pago distinta, **Then** se rechaza porque ya está pagada; si la pasarela aceptó ese segundo cobro, queda registrado como «aceptado sin aplicar».
 5. **Given** una inscripción pendiente cuyo plazo vence en ese mismo instante o ya venció, **When** llega la confirmación del pago, **Then** la inscripción caduca, el pago no se aplica y se informa al capitán.
 6. **Given** un jugador que no es el capitán de la inscripción, **When** intenta pagarla o verla, **Then** se rechaza.
 7. **Given** el capitán que recarga la página o pulsa dos veces el botón de pagar, **When** se reenvía el mismo intento de pago, **Then** no se duplica ningún efecto.
@@ -127,8 +128,9 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 
 1. **Given** un capitán con inscripciones en varios estados, **When** abre «Mis inscripciones», **Then** ve solo las suyas, con su estado y, si están pendientes, el tiempo restante.
 2. **Given** una inscripción pendiente dentro de plazo, **When** el capitán la cancela, **Then** pasa a cancelada y la plaza queda libre.
-3. **Given** una inscripción confirmada, **When** el capitán intenta cancelarla, **Then** no se permite (los reembolsos están fuera de alcance).
-4. **Given** otro jugador, **When** intenta ver o cancelar una inscripción ajena, **Then** se rechaza.
+3. **Given** una inscripción pendiente con un pago en curso, **When** el capitán la cancela y después llega el resultado «aceptado», **Then** la inscripción sigue cancelada y el pago queda registrado como «aceptado sin aplicar» con el motivo «cancelada».
+4. **Given** una inscripción confirmada, **When** el capitán intenta cancelarla, **Then** no se permite (los reembolsos están fuera de alcance).
+5. **Given** otro jugador, **When** intenta ver o cancelar una inscripción ajena, **Then** se rechaza.
 
 ---
 
@@ -170,7 +172,7 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 - **FR-007**: El asistente MUST tener tres pasos: datos del equipo, jugadores y pago.
 - **FR-008**: El sistema MUST guardar entre los dos primeros pasos solo el nombre del equipo y el torneo elegido, asociados a la sesión del capitán, y MUST borrarlos al crear la inscripción, al cancelar el asistente y al expirar la sesión por inactividad.
 - **FR-009**: El sistema MUST NOT retener ninguna plaza hasta que el capitán confirme el paso de jugadores.
-- **FR-010**: Al confirmar el paso de jugadores, el sistema MUST crear, de forma atómica, una inscripción pendiente que retiene la plaza, con una fecha límite igual al instante de creación más el plazo configurado (30 minutos por defecto).
+- **FR-010**: Al confirmar el paso de jugadores en un torneo con cuota mayor que 0, el sistema MUST crear, de forma atómica, una inscripción pendiente que retiene la plaza, con una fecha límite igual al instante de creación más el plazo configurado (30 minutos por defecto). Si la cuota es 0, MUST crear directamente una inscripción confirmada, sin fecha límite (FR-040).
 - **FR-011**: El número de jugadores del equipo, incluido el capitán, MUST estar entre el mínimo y el máximo del torneo.
 - **FR-012**: Todo jugador del equipo MUST tener cuenta en la plataforma, tener al menos 16 años (y la edad mínima del torneo, si la hay) en la fecha del torneo y no estar en otro equipo con inscripción pendiente vigente o confirmada del mismo torneo.
 - **FR-013**: El nombre del equipo MUST ser único entre las inscripciones pendientes vigentes y confirmadas del mismo torneo.
@@ -188,7 +190,7 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 - **FR-022**: Si el instante de procesamiento coincide con la fecha límite o es posterior, la inscripción MUST caducar y el pago MUST NOT aplicarse.
 - **FR-022b**: Si el torneo ya ha empezado, una inscripción pendiente MUST NOT poder confirmarse: caduca igual que si hubiera vencido su plazo.
 - **FR-023**: Repetir la confirmación con la misma referencia sobre una inscripción ya confirmada MUST devolver el mismo resultado exitoso sin ningún efecto adicional (idempotencia).
-- **FR-024**: Confirmar con una referencia distinta una inscripción ya confirmada MUST rechazarse.
+- **FR-024**: Confirmar con una referencia distinta una inscripción ya confirmada MUST rechazarse sin cambiarla. Si la pasarela llegó a aceptar ese segundo cobro, MUST registrarse como «aceptado sin aplicar» (FR-039).
 - **FR-025**: Solo el capitán MUST poder pagar, ver y cancelar su inscripción (R8).
 
 **Caducidad**
@@ -202,7 +204,7 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 **Consulta y cancelación**
 
 - **FR-031**: El capitán MUST poder ver sus inscripciones con su estado y, si están pendientes, el tiempo restante.
-- **FR-032**: El capitán MUST poder cancelar una inscripción pendiente, y la plaza MUST quedar libre. Una inscripción confirmada MUST NOT poder cancelarse.
+- **FR-032**: El capitán MUST poder cancelar una inscripción pendiente, incluso con un pago en curso, y la plaza MUST quedar libre. Una inscripción confirmada MUST NOT poder cancelarse. Si después llega un pago «aceptado» de una inscripción cancelada, MUST aplicarse FR-039: la inscripción no vuelve a pendiente ni se confirma.
 
 **Calidad y datos**
 
@@ -215,7 +217,7 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 - **FR-036**: Un resultado repetido con la misma referencia MUST NOT tener efectos adicionales.
 - **FR-037**: Si no llega ningún resultado, el intento MUST quedar «sin resultado conocido» y la inscripción MUST seguir pendiente hasta su fecha límite. La falta de respuesta MUST NOT interpretarse como rechazo ni como éxito.
 - **FR-038**: Una referencia rechazada MUST ser definitiva: repetirla MUST devolver el mismo rechazo sin volver a llamar a la pasarela. Reintentar MUST requerir un intento nuevo con otra referencia.
-- **FR-039**: Si la pasarela acepta un pago de una inscripción ya caducada, el pago MUST registrarse como «aceptado sin aplicar» con su referencia, importe, instante y motivo; la inscripción MUST NOT cambiar y MUST avisarse al capitán.
+- **FR-039**: Si la pasarela acepta un pago que no se puede aplicar (porque la inscripción ya caducó, fue cancelada o ya estaba confirmada con otro pago), el pago MUST registrarse como «aceptado sin aplicar» con su referencia, importe, instante y motivo; la inscripción MUST NOT cambiar y MUST avisarse al capitán. Todo cobro aceptado MUST dejar registro.
 - **FR-040**: Con cuota 0 MUST NOT haber paso de pago ni llamada a la pasarela: la inscripción MUST confirmarse al confirmar los jugadores.
 
 **Gestión del torneo con inscripciones**
@@ -256,7 +258,7 @@ El capitán ve «Mis inscripciones» con su estado y, si una está pendiente, pu
 - **SC-006**: Abandonar el asistente antes de confirmar los jugadores deja 0 plazas retenidas y 0 datos temporales pasados 30 minutos.
 - **SC-007**: El código nuevo supera el quality gate: cobertura del código nuevo ≥ 80 %, duplicación ≤ 3 % y calificación A en fiabilidad, seguridad y mantenibilidad.
 - **SC-008**: Recibir 10 veces el mismo resultado de pago deja exactamente 1 efecto, y un resultado que no llega nunca no cambia el estado antes de la fecha límite.
-- **SC-009**: El 100 % de los pagos aceptados de inscripciones ya caducadas queda registrado como «aceptado sin aplicar», con su referencia, importe, instante y motivo.
+- **SC-009**: El 100 % de los pagos aceptados que no se pueden aplicar (inscripción caducada, cancelada o ya confirmada) queda registrado como «aceptado sin aplicar», con su referencia, importe, instante y motivo.
 
 ## Assumptions
 

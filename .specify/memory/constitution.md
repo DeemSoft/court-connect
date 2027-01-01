@@ -59,7 +59,9 @@ Las reglas **R7 y R8** se aplican también a los torneos:
 
 La pasarela de pago (aunque sea simulada) y cualquier otro sistema externo se tratan como un sistema que **puede fallar, tardar, repetir o no contestar**. El código y las especificaciones deben ser correctos en todos esos casos:
 
-- **Contrato y adaptador:** se accede a ellos a través de un contrato en `Application` y un adaptador en `Infrastructure`. El dominio no conoce sus errores, sus estados ni sus formatos.
+- **Puerto y adaptador:** se accede a ellos a través de un **puerto** (un contrato, una interfaz) definido en `Application` y un **adaptador** que lo implementa en `Infrastructure`. El dominio no conoce sus errores, sus estados ni sus formatos.
+- **Qué adaptador se usa:** se decide en el arranque de la aplicación (la raíz de composición), por configuración, registrando la implementación en la inyección de dependencias. Los casos de uso solo conocen el puerto, así que cambiar la pasarela simulada por una real no cambia las reglas ni los *handlers*.
+- **La base de datos también va detrás de un puerto:** los repositorios son contratos de `Application` implementados en `Infrastructure` con EF Core. El dominio y los casos de uso no conocen EF Core ni SQL. Los tests usan implementaciones en memoria o dobles.
 - **Sin respuesta no es fracaso:** no recibir respuesta no demuestra que la operación no se hiciera. La incertidumbre es un **estado explícito** («sin resultado conocido»), nunca se traduce a rechazo ni a éxito.
 - **Idempotencia:** la clave identifica la **intención** (el pago), no cada llamada de red. Se persiste **antes** de enviar y su unicidad se garantiza de forma atómica.
 - **Resultados duplicados, tardíos o ausentes:** repetidos no tienen efectos adicionales; tardíos se registran sin alterar el estado de negocio; ausentes se resuelven por plazo.
@@ -90,4 +92,4 @@ Esta regla también está en `AGENTS.md` (sección Arquitectura), que es la fuen
 
 Esta constitución se subordina a `AGENTS.md`. Cualquier cambio se hace por Pull Request, se justifica en la descripción y lo aprueba el mentor. Los planes, tareas e implementaciones deben comprobar su cumplimiento y justificar por escrito cualquier excepción.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-31
+**Version**: 1.2.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2027-01-01
